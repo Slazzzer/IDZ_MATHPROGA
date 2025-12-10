@@ -1,0 +1,53 @@
+main-window:
+  widget:
+    title: "Оптимизация функций"
+  func-group-box:
+    title: "Функция"
+  problem-options-group-box:
+    title: "Параметры задачи"
+  minimization-result-group-box:
+    title: "Результат минимизации"
+
+combo-box:
+  methods:
+    - "Метод квадратичной интерполяции Пауэлла"
+    - "Метод первого допустимого значения"
+    - "Метод кубической интерполяции Дэвидона"
+
+form:
+  input:
+    placeholder: "Введите функцию (например: x**2+2*x+1)"
+  output:
+    function:
+      empty: "Функция не может быть пустой"
+      invalid: "Некорректное выражение функции"
+      multi-dimension: "Задана функция {0} переменных. Поддерживается только функция одной переменной"
+      illegal-arguments: "Невозможно выполнить вычисления с заданными параметрами"
+      report-not-exists: "Отчет недоступен"
+      not-acceptable: "Функция не подходит для минимизации (имеет разрывы или недифференцируема)"
+      initial-conditions:
+        options: "Не все параметры задачи заданы"
+        methods: "Количество методов не соответствует ожидаемому"
+
+menu:
+  file:
+    load-json: "Загрузить задачу из JSON"
+    save-problem: "Сохранить задачу в JSON"
+  help:
+    about-program:
+      label: "О программе"
+      content: "<div style='text-align: center; padding: 20px; color: #e0e0e0;'><h2 style='margin-bottom: 30px; color: #e0e0e0;'>ИДЗ по дисциплине</h2><h3 style='font-style: italic; margin-bottom: 40px; color: #e0e0e0;'>Методы точечного оценивания<br/>(с полиномиальной интерполяцией и с использованием производных)</h3><div style='text-align: right; margin-top: 60px; color: #e0e0e0;'><p><strong>Выполнил:</strong><br/>Гусев И.М.</p><p style='margin-top: 20px;'><strong>Группа:</strong><br/>ПИ-23-2</p><p style='margin-top: 20px;'><strong>Дисциплина:</strong><br/>Математическое программирование</p><p style='margin-top: 20px;'><strong>Преподаватель:</strong><br/>Качановский Ю.П.</p></div><p style='text-align: center; margin-top: 80px; color: #e0e0e0;'>г. Липецк, 2025</p></div>"
+    notation:
+      label: "Обозначения"
+      content: "<div style='color: #e0e0e0; padding: 10px;'><h3 style='color: #e0e0e0;'>Функции:</h3><ul style='list-style: none; padding-left: 0; color: #e0e0e0;'><li>abs - модуль (абсолютное значение)</li><li>arccos - арккосинус</li><li>arctg - арктангенс</li><li>arcsin - арксинус</li><li>arcctg - арккотангенс</li><li>cos - косинус</li><li>ctg - котангенс</li><li>exp - степень числа е</li><li>lg - десятичный логарифм</li><li>ln - натуральный логарифм</li><li>log - логарифм с основанием 2</li><li>log(x, base) - логарифм x по основанию base</li><li>sin - синус</li><li>tg - тангенс</li></ul><hr style='border-color: #555555;'/><h3 style='color: #e0e0e0;'>Операции в порядке убывания приоритета:</h3><ul style='list-style: none; padding-left: 0; color: #e0e0e0;'><li>\"**\" - возведение в степень</li><li>\"*\", \"/\" - умножение и деление</li><li>\"+\", \"-\" - бинарные плюс и минус</li></ul><hr style='border-color: #555555;'/><p style='color: #e0e0e0;'><strong>Внимание!!! Все операции левоассоциативны!</strong></p></div>"
+
+dialog:
+  load-json: "Выберите JSON файл"
+  save-problem: "Сохранить задачу"
+
+load-json:
+  invalid:
+    suffix: "Файл должен иметь расширение .json"
+    structure: "JSON файл имеет некорректную структуру"
+    types: "Типы данных в JSON файле некорректны"
+

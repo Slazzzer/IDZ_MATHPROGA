@@ -1,0 +1,148 @@
+QMainWindow {
+    background-color: ${main-bg};
+    color: ${input-text};
+    font-size: 12pt;
+}
+
+QGroupBox {
+    font-weight: bold;
+    font-size: 11pt;
+    color: ${input-text};
+    background-color: ${group-bg};
+    border: 2px solid ${border-color};
+    border-radius: 5px;
+    margin-top: 10px;
+    padding-top: 15px;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 10px;
+    padding: 0 5px;
+    color: ${input-text};
+}
+
+QPushButton {
+    background-color: ${button-bg};
+    color: ${button-text};
+    border: 1px solid ${border-color};
+    border-radius: 5px;
+    padding: 8px 15px;
+    min-width: 100px;
+    font-size: 11pt;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: ${button-hover};
+}
+
+QPushButton:disabled {
+    background-color: ${button-disabled};
+    color: ${button-disabled-text};
+}
+
+QPlainTextEdit, QTextEdit {
+    background-color: ${input-bg};
+    color: ${input-text};
+    border: 1px solid ${border-color};
+    border-radius: 3px;
+    padding: 5px;
+    font-size: 11pt;
+    selection-background-color: ${button-bg};
+    selection-color: ${button-text};
+}
+
+
+QComboBox {
+    background-color: ${input-bg};
+    color: ${input-text};
+    border: 1px solid ${border-color};
+    border-radius: 3px;
+    padding: 5px;
+    font-size: 11pt;
+}
+
+QComboBox::drop-down {
+    border: none;
+}
+
+QComboBox QAbstractItemView {
+    background-color: ${input-bg};
+    color: ${input-text};
+    selection-background-color: ${button-bg};
+    selection-color: ${button-text};
+}
+
+QDoubleSpinBox, QSpinBox {
+    background-color: ${input-bg};
+    color: ${input-text};
+    border: 1px solid ${border-color};
+    border-radius: 3px;
+    padding: 5px;
+    font-size: 11pt;
+}
+
+QLabel {
+    color: ${input-text};
+    font-size: 11pt;
+}
+
+QMenuBar {
+    background-color: ${main-bg};
+    color: ${input-text};
+    font-size: 11pt;
+}
+
+QMenuBar::item:selected {
+    background-color: ${button-bg};
+}
+
+QMenu {
+    background-color: ${input-bg};
+    color: ${input-text};
+    font-size: 11pt;
+    padding: 2px;
+}
+
+QMenu::item {
+    padding: 4px 20px 4px 20px;
+    min-width: 200px;
+}
+
+QMenu::item:selected {
+    background-color: ${button-bg};
+    color: ${button-text};
+}
+
+QDialog {
+    background-color: ${main-bg};
+    color: ${input-text};
+}
+
+QDialog QTextEdit {
+    background-color: ${input-bg};
+    color: ${input-text};
+    border: 1px solid ${border-color};
+    border-radius: 3px;
+    padding: 10px;
+    font-size: 11pt;
+    selection-background-color: ${button-bg};
+    selection-color: ${button-text};
+}
+
+QDialog QPushButton {
+    background-color: ${button-bg};
+    color: ${button-text};
+    border: 1px solid ${border-color};
+    border-radius: 5px;
+    padding: 8px 15px;
+    min-width: 100px;
+    font-size: 11pt;
+    font-weight: bold;
+}
+
+QDialog QPushButton:hover {
+    background-color: ${button-hover};
+}
+
