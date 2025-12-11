@@ -265,7 +265,32 @@ class Widget(QMainWindow):
                 Widget.logger.error('В выражении присутствует деление на 0, или другая ошибка')
                 raise ValueError(Widget.messages['form']['output']['function']['invalid'])
 
-            func_latex = TEX_FUNC_TEMPLATE % smp.latex(func)
+            # Генерируем красивый LaTeX с улучшенным форматированием
+            func_latex_raw = smp.latex(func, mode='plain')
+            
+            # Преобразуем обратно функции в читаемый формат для отображения
+            # Обрабатываем в правильном порядке, чтобы не заменить уже замененное
+            func_latex_raw = func_latex_raw.replace(r'\operatorname{atan}', r'\arctan')
+            func_latex_raw = func_latex_raw.replace(r'\operatorname{acot}', r'\operatorname{arccot}')
+            func_latex_raw = func_latex_raw.replace(r'\operatorname{acos}', r'\arccos')
+            func_latex_raw = func_latex_raw.replace(r'\operatorname{asin}', r'\arcsin')
+            func_latex_raw = func_latex_raw.replace(r'\tan', r'\operatorname{tg}')
+            func_latex_raw = func_latex_raw.replace(r'\cot', r'\operatorname{ctg}')
+            # log с основанием обрабатываем сначала
+            func_latex_raw = func_latex_raw.replace(r'\log_{10}', r'\lg')
+            func_latex_raw = func_latex_raw.replace(r'\log_{2}', r'\log')
+            # Затем log без основания -> ln (натуральный логарифм)
+            func_latex_raw = re.sub(r'\\log\s*(?![_\{])', r'\\ln ', func_latex_raw)
+            # Для exp используем e^{...} вместо exp(...)
+            func_latex_raw = re.sub(r'\\exp\s*\{([^}]+)\}', r'e^{\1}', func_latex_raw)
+            func_latex_raw = re.sub(r'\\exp\s*\(([^)]+)\)', r'e^{\1}', func_latex_raw)
+            # Улучшаем отображение умножения - убираем лишние \cdot между числами и переменными
+            # Но оставляем \cdot в других контекстах
+            func_latex_raw = re.sub(r'(\d)\s*\\cdot\s*([a-zA-Z])', r'\1 \2', func_latex_raw)
+            func_latex_raw = re.sub(r'([a-zA-Z])\s*\\cdot\s*(\d)', r'\1 \2', func_latex_raw)
+            func_latex_raw = re.sub(r'(\d)\s*\\cdot\s*(\d)', r'\1 \2', func_latex_raw)
+            
+            func_latex = TEX_FUNC_TEMPLATE % func_latex_raw
 
             self.ui.inputWebEngine.setHtml(
                 Widget.html_template.replace(
