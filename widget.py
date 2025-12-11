@@ -191,12 +191,29 @@ class Widget(QMainWindow):
                     Widget.logger.error('В выражении более двух  знаков "=" (равенства)')
                     raise ValueError(Widget.messages['form']['output']['function']['invalid'])
 
-            second_pattern = r'[^a-zA-Z0-9+\(\)\[\]\-\ \*\/]+|[a-zA-Z]\[?[0-9]+\]?'
+            # Разрешаем точку и запятую для дробных чисел
+            second_pattern = r'[^a-zA-Z0-9+\(\)\[\]\-\ \*\/\.,]+|[a-zA-Z]\[?[0-9]+\]?'
 
             source_func = re.sub(second_pattern, '', source_func).strip()
 
-            # Удаляем ведущие нули в числах (например, 05 -> 5, 007 -> 7)
-            # Но сохраняем 0.5, 0.05 и т.д.
+            # Преобразуем запятую в точку для дробных чисел (sympy использует точку)
+            # Заменяем запятую на точку только в контексте чисел (цифра,запятая,цифра)
+            source_func = re.sub(r'(\d),(\d)', r'\1.\2', source_func)
+
+            # Валидация дробных чисел: проверяем на некорректные форматы
+            # Не должно быть двух точек подряд (после преобразования запятых)
+            if re.search(r'\.{2,}', source_func):
+                Widget.logger.error('Некорректный формат дробного числа: несколько точек подряд')
+                raise ValueError(Widget.messages['form']['output']['function']['invalid'])
+            
+            # Проверяем на некорректные комбинации разделителей
+            # Не должно быть точки и запятой подряд (например, 0.,5 или 0,.5)
+            if re.search(r'[.,][.,]', source_func):
+                Widget.logger.error('Некорректный формат дробного числа: точка и запятая подряд')
+                raise ValueError(Widget.messages['form']['output']['function']['invalid'])
+
+            # Удаляем ведущие нули в целых числах (например, 05 -> 5, 007 -> 7)
+            # Но сохраняем 0.5, 0.05 и т.д. (дробные числа)
             source_func = re.sub(r'\b0+([1-9]\d*)\b', r'\1', source_func)
 
             if len(source_func) == 0:
@@ -212,12 +229,34 @@ class Widget(QMainWindow):
             )
 
             if len(source_variables) != 1:
-                Widget.logger.error('Задана ф-ция %d переменных.' % (len(source_variables)))
+                Widget.logger.error('Задан а ф-ция %d переменных.' % (len(source_variables)))
                 raise ValueError(Widget.messages['form']['output']['function']['multi-dimension'].replace(r'{0}',
                                                                                                           str(len(
                                                                                                               source_variables))))
 
             var = smp.symbols(next(iter(source_variables)))
+
+            # Преобразуем функции в формат sympy
+            source_func = source_func.replace('arctg', 'atan')
+            source_func = source_func.replace('arcctg', 'acot')
+            source_func = source_func.replace('arccos', 'acos')
+            source_func = source_func.replace('arcsin', 'asin')
+            source_func = source_func.replace('tg', 'tan')
+            source_func = source_func.replace('ctg', 'cot')
+            source_func = source_func.replace('ln', 'log')  # ln -> log (натуральный логарифм)
+            # lg нужно преобразовать в log10, но только если это не часть слова
+            source_func = re.sub(r'\blg\b', 'log10', source_func)
+            # log(x) без второго аргумента -> log(x, 2) (логарифм по основанию 2)
+            # Ищем log( и заменяем на log(, 2) только если нет второго аргумента
+            # Это сложная замена, делаем через регулярное выражение
+            def replace_log(match):
+                func_call = match.group(0)
+                # Если уже есть запятая (второй аргумент), не трогаем
+                if ',' in func_call:
+                    return func_call
+                # Иначе добавляем , 2 перед закрывающей скобкой
+                return func_call.replace(')', ', 2)')
+            source_func = re.sub(r'\blog\s*\([^)]+\)', replace_log, source_func)
 
             func = smp.simplify(source_func)
             Widget.logger.debug("func: %s", func)

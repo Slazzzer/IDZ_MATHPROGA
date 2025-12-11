@@ -13,8 +13,7 @@ from dataclasses import dataclass, asdict
 from typing import Callable
 
 import sympy as smp
-from sympy.calculus.util import continuous_domain, function_range, minimum
-from sympy import solve_univariate_inequality, S, Interval, EmptySet
+import math
 
 
 @dataclass
@@ -69,61 +68,16 @@ class MethodsContext:
 
     def is_function_acceptable(self):
         """
-        Проверяет, подходит ли функция для минимизации методами точечного оценивания.
-
-        Выполняет проверку на непрерывность ф-ции, а также ее первой и второй производных
-
-        :return: True, если функция подходит, иначе False
+        Мягкая проверка для метода Пауэлла (не требует производных).
+        Проверяет только возможность вычисления функции в нескольких точках.
         """
         try:
-            # Определяем область определения функции
-            domain = continuous_domain(self.problem.func, self.problem.var, smp.S.Reals)
-
-            # Проверяем, что функция непрерывна
-            if domain != smp.S.Reals:
-                return False
-
-            # Проверяем, что первая производная непрерывна
-            f_prime = smp.diff(self.problem.func, self.problem.var)
-            prime_domain = continuous_domain(f_prime, self.problem.var, domain)
-            if prime_domain != domain:
-                return False
-
-            # Проверяем, что вторая производная непрерывна
-            f_second = smp.diff(f_prime, self.problem.var)
-            second_domain = continuous_domain(f_second, self.problem.var, domain)
-            if second_domain != domain:
-                return False
-
-            return True
-        except:
-            # Если произошла ошибка при проверке, считаем функцию неприемлемой
-            return False
-
-    def is_function_acceptable_for_davidon(self):
-        """
-        Более мягкая проверка для метода Дэвидона.
-        Проверяет только возможность вычисления первой и второй производных в нескольких точках.
-        Не использует строгую проверку continuous_domain, которая может быть слишком строгой.
-        """
-        try:
-            # Проверяем, что первая производная вычисляется
-            f_prime = smp.diff(self.problem.func, self.problem.var)
-            # Проверяем, что вторая производная вычисляется
-            f_second = smp.diff(f_prime, self.problem.var)
-            
-            # Пробуем вычислить производные в нескольких тестовых точках
+            # Пробуем вычислить функцию в нескольких тестовых точках
             test_points = [-2.0, -1.0, 0.0, 1.0, 2.0]
             for point in test_points:
                 try:
-                    # Проверяем первую производную
-                    prime_val = float(f_prime.evalf(subs={self.problem.var: point}))
-                    if not smp.finite(prime_val) or smp.isnan(prime_val):
-                        return False
-                    
-                    # Проверяем вторую производную
-                    second_val = float(f_second.evalf(subs={self.problem.var: point}))
-                    if not smp.finite(second_val) or smp.isnan(second_val):
+                    val = self.func(point)
+                    if not math.isfinite(val):
                         return False
                 except (ValueError, TypeError, ZeroDivisionError):
                     return False
@@ -131,25 +85,39 @@ class MethodsContext:
         except:
             return False
 
-    def is_function_acceptable_for_davidon(self):
+    def is_function_acceptable_with_derivatives(self):
         """
-        Более мягкая проверка для метода Дэвидона.
-        Проверяет только первую производную и возможность её вычисления.
+        Мягкая проверка для методов, требующих производные (Дэвидон и первый приемлемый).
+        Проверяет только возможность вычисления первой производной в нескольких точках.
+        Не использует строгую проверку continuous_domain, которая может быть слишком строгой.
         """
         try:
-            # Проверяем, что первая производная вычисляется
+            # Проверяем, что первая производная может быть вычислена
             f_prime = smp.diff(self.problem.func, self.problem.var)
-            # Пробуем вычислить производную в нескольких точках
-            test_points = [-1.0, 0.0, 1.0]
+            
+            # Пробуем вычислить производную в нескольких тестовых точках
+            # Используем точки вокруг начальной точки и несколько стандартных точек
+            test_points = [-2.0, -1.0, 0.0, 1.0, 2.0]
+            if self.problem.initial_point is not None:
+                # Добавляем точки вокруг начальной точки
+                initial = self.problem.initial_point
+                test_points.extend([initial - 1.0, initial, initial + 1.0])
+            
+            # Убираем дубликаты и сортируем
+            test_points = sorted(set(test_points))
+            
             for point in test_points:
                 try:
-                    val = float(f_prime.evalf(subs={self.problem.var: point}))
-                    if not smp.finite(val) or smp.isnan(val):
+                    # Проверяем, что производная вычисляется и дает конечное значение
+                    prime_val = float(f_prime.evalf(subs={self.problem.var: point}))
+                    # Проверяем на NaN и бесконечность
+                    if not math.isfinite(prime_val):
                         return False
-                except:
+                except (ValueError, TypeError, ZeroDivisionError, AttributeError):
                     return False
             return True
-        except:
+        except Exception:
+            # Если не удалось вычислить производную вообще, функция не подходит
             return False
 
     def minimize(self, current_method) -> OptimizeResult:
@@ -157,14 +125,14 @@ class MethodsContext:
         MethodsContext.logger.info('current_method %s', current_method)
         report = []
         
-        # Для метода Дэвидона используем более мягкую проверку
-        if current_method == "Метод кубической интерполяции Дэвидона":
-            if not self.is_function_acceptable_for_davidon():
+        # Для методов, требующих производные (Дэвидон и первый приемлемый), используем проверку с производными
+        if current_method == "Метод кубической интерполяции Дэвидона" or current_method == "Метод первого допустимого значения":
+            if not self.is_function_acceptable_with_derivatives():
                 raise ValueError(
                     MethodsContext.messages['form']['output']['function']['not-acceptable']
                 )
         else:
-            # Для остальных методов используем стандартную проверку
+            # Для метода Пауэлла используем простую проверку (не требует производных)
             if not self.is_function_acceptable():
                 raise ValueError(
                     MethodsContext.messages['form']['output']['function']['not-acceptable']

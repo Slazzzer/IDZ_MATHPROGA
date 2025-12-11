@@ -1,5 +1,5 @@
 {
-  "func": "x**2 - 4*x + 3",
+  "func": "cos(x) + 0.5*x**2 - x",
   "eps_1": 0.01,
   "eps_2": 0.0001,
   "max_iteration_count": 1000,
